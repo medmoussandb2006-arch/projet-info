@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Certifications{% endblock %}
+{% block page_title %}<i class="fas fa-certificate mr-2" style="color:var(--fp-accent)"></i> Certifications{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Certifications</li>{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header"><i class="fas fa-award mr-2"></i>Certifications de mes sessions ({{ certifications|length }})</div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr><th>N° Certificat</th><th>Étudiant</th><th>Formation</th><th>Date</th><th>Mention</th><th>Note</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for c in certifications %}
+        <tr>
+          <td><code style="background:#f0f4f8;padding:4px 8px;border-radius:6px;color:var(--fp-primary);font-weight:600;font-size:.78rem">{{ c.numero_certificat }}</code></td>
+          <td>
+            <div style="font-weight:600">{{ c.etudiant_nom }}</div>
+            <div style="font-size:.75rem;color:var(--fp-muted)">{{ c.etudiant_email }}</div>
+          </td>
+          <td>{{ c.formation_titre }}</td>
+          <td>{{ c.date_emission }}</td>
+          <td>
+            {% if c.mention == 'Très bien' or c.mention == 'Excellent' %}
+              <span class="badge badge-en_cours">{{ c.mention }}</span>
+            {% elif c.mention == 'Bien' %}
+              <span class="badge badge-planifiee">{{ c.mention }}</span>
+            {% else %}
+              <span class="badge badge-inscrit">{{ c.mention }}</span>
+            {% endif %}
+          </td>
+          <td>{% if c.note_finale %}<strong>{{ c.note_finale }}/20</strong>{% else %}—{% endif %}</td>
+          <td>
+            <a href="{{ url_for('imprimer_certificat', cid=c.id) }}" class="btn btn-success btn-sm" target="_blank">
+              <i class="fas fa-print mr-1"></i>Imprimer
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="text-center text-muted py-5">
+            <i class="fas fa-certificate fa-2x mb-2 d-block" style="opacity:.2"></i>
+            Aucune certification pour vos sessions
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

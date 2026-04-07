@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Mes Sessions{% endblock %}
+{% block page_title %}<i class="fas fa-calendar-check mr-2" style="color:var(--fp-accent)"></i> Mes Sessions{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Mes sessions</li>{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header"><i class="fas fa-calendar-alt mr-2"></i>Formations suivies ({{ sessions|length }})</div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Formation</th><th>Formateur</th><th>Période</th><th>Présence</th><th>Note</th></tr></thead>
+      <tbody>
+        {% for s in sessions %}
+        <tr>
+          <td><strong>{{ s.formation_titre }}</strong></td>
+          <td>{{ s.formateur_nom }}</td>
+          <td style="font-size:.82rem">{{ s.date_debut }} → {{ s.date_fin }}</td>
+          <td><span class="badge badge-{{ s.participation_statut }}">{{ s.participation_statut.title() }}</span></td>
+          <td>{% if s.note %}<strong>{{ s.note }}/20</strong>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-5">
+          Aucune inscription — <a href="{{ url_for('etudiant_catalogue') }}">Parcourir le catalogue</a>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

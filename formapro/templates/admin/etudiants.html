@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% block title %}Gestion des Étudiants{% endblock %}
+{% block page_title %}<i class="fas fa-user-graduate mr-2" style="color:var(--fp-accent)"></i> Étudiants{% endblock %}
+{% block breadcrumb %}
+  <li class="breadcrumb-item"><a href="{{ url_for('admin_dashboard') }}">Admin</a></li>
+  <li class="breadcrumb-item active">Étudiants</li>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="fas fa-users mr-2"></i>Liste des étudiants ({{ etudiants|length }})</span>
+    <button class="btn btn-primary btn-sm" data-toggle="modal" data-target="#addModal">
+      <i class="fas fa-plus mr-1"></i> Ajouter
+    </button>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0" id="tableEtudiants">
+      <thead>
+        <tr>
+          <th>#</th><th>Nom complet</th><th>Email</th><th>Téléphone</th><th>Statut</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in etudiants %}
+        <tr>
+          <td>{{ e.id }}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <span class="avatar-circle" style="width:32px;height:32px;font-size:.75rem">{{ e.prenom[0] }}{{ e.nom[0] }}</span>
+              <div class="ml-2">
+                <div style="font-weight:600">{{ e.prenom }} {{ e.nom }}</div>
+                <div style="font-size:.75rem;color:var(--fp-muted)">Inscrit le {{ e.date_creation[:10] }}</div>
+              </div>
+            </div>
+          </td>
+          <td>{{ e.email }}</td>
+          <td>{{ e.telephone or '—' }}</td>
+          <td>
+            {% if e.actif %}
+            <span class="badge badge-en_cours">Actif</span>
+            {% else %}
+            <span class="badge badge-annulee">Inactif</span>
+            {% endif %}
+          </td>
+          <td>
+            <button class="btn btn-warning btn-sm" data-toggle="modal" data-target="#editModal{{ e.id }}" title="Modifier">
+              <i class="fas fa-edit"></i>
+            </button>
+            <form method="POST" action="{{ url_for('admin_supprimer_etudiant', uid=e.id) }}" style="display:inline"
+                  onsubmit="return confirm('Supprimer cet étudiant ?')">
+              <button class="btn btn-danger btn-sm" title="Supprimer"><i class="fas fa-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+
+        <!-- Edit Modal -->
+        <div class="modal fade" id="editModal{{ e.id }}" tabindex="-1">
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-edit mr-2"></i>Modifier l'étudiant</h5>
+                <button class="close" data-dismiss="modal"><span>&times;</span></button>
+              </div>
+              <form method="POST" action="{{ url_for('admin_modifier_etudiant', uid=e.id) }}">
+                <div class="modal-body">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="form-group"><label>Nom</label>
+                        <input type="text" name="nom" class="form-control" value="{{ e.nom }}" required>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-group"><label>Prénom</label>
+                        <input type="text" name="prenom" class="form-control" value="{{ e.prenom }}" required>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-group"><label>Email</label>
+                    <input type="email" name="email" class="form-control" value="{{ e.email }}" required>
+                  </div>
+                  <div class="form-group"><label>Téléphone</label>
+                    <input type="text" name="telephone" class="form-control" value="{{ e.telephone or '' }}">
+                  </div>
+                  <div class="form-check">
+                    <input type="checkbox" name="actif" class="form-check-input" id="actif{{ e.id }}" {% if e.actif %}checked{% endif %}>
+                    <label class="form-check-label" for="actif{{ e.id }}">Compte actif</label>
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                  <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-5">
+          <i class="fas fa-user-graduate fa-2x mb-2 d-block"></i>Aucun étudiant enregistré
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal fade" id="addModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-user-plus mr-2"></i>Ajouter un étudiant</h5>
+        <button class="close" data-dismiss="modal"><span>&times;</span></button>
+      </div>
+      <form method="POST" action="{{ url_for('admin_ajouter_etudiant') }}">
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group"><label>Nom</label>
+                <input type="text" name="nom" class="form-control" placeholder="Ould Mohamed" required>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group"><label>Prénom</label>
+                <input type="text" name="prenom" class="form-control" placeholder="Ahmed" required>
+              </div>
+            </div>
+          </div>
+          <div class="form-group"><label>Email</label>
+            <input type="email" name="email" class="form-control" placeholder="ahmed@email.com" required>
+          </div>
+          <div class="form-group"><label>Téléphone</label>
+            <input type="text" name="telephone" class="form-control" placeholder="+222 XX XX XX XX">
+          </div>
+          <div class="form-group"><label>Mot de passe</label>
+            <input type="password" name="password" class="form-control" placeholder="Minimum 6 caractères" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

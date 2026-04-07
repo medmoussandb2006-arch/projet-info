@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% block title %}Gestion des Formations{% endblock %}
+{% block page_title %}<i class="fas fa-book mr-2" style="color:var(--fp-accent)"></i> Formations{% endblock %}
+{% block breadcrumb %}
+  <li class="breadcrumb-item"><a href="{{ url_for('admin_dashboard') }}">Admin</a></li>
+  <li class="breadcrumb-item active">Formations</li>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="fas fa-book mr-2"></i>Catalogue de formations ({{ formations|length }})</span>
+    <button class="btn btn-success btn-sm" data-toggle="modal" data-target="#addModal">
+      <i class="fas fa-plus mr-1"></i> Nouvelle formation
+    </button>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr><th>Titre</th><th>Catégorie</th><th>Durée</th><th>Niveau</th><th>Prix (MRU)</th><th>Statut</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for f in formations %}
+        <tr>
+          <td>
+            <div style="font-weight:600">{{ f.titre }}</div>
+            <div style="font-size:.75rem;color:var(--fp-muted)">{{ f.description[:60] ~ '...' if f.description and f.description|length > 60 else f.description or '' }}</div>
+          </td>
+          <td><span class="badge badge-inscrit">{{ f.categorie or '—' }}</span></td>
+          <td>{{ f.duree_heures }}h</td>
+          <td>
+            {% if f.niveau == 'Débutant' %}<span class="badge badge-en_cours">{{ f.niveau }}</span>
+            {% elif f.niveau == 'Intermédiaire' %}<span class="badge badge-planifiee">{{ f.niveau }}</span>
+            {% else %}<span class="badge badge-terminee">{{ f.niveau }}</span>{% endif %}
+          </td>
+          <td>{{ "%.0f"|format(f.prix) }}</td>
+          <td>{% if f.actif %}<span class="badge badge-en_cours">Actif</span>{% else %}<span class="badge badge-annulee">Inactif</span>{% endif %}</td>
+          <td>
+            <button class="btn btn-warning btn-sm" data-toggle="modal" data-target="#editF{{ f.id }}"><i class="fas fa-edit"></i></button>
+            <form method="POST" action="{{ url_for('admin_supprimer_formation', fid=f.id) }}" style="display:inline" onsubmit="return confirm('Supprimer cette formation ?')">
+              <button class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+
+        <div class="modal fade" id="editF{{ f.id }}" tabindex="-1">
+          <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-edit mr-2"></i>Modifier la formation</h5>
+                <button class="close" data-dismiss="modal"><span>&times;</span></button>
+              </div>
+              <form method="POST" action="{{ url_for('admin_modifier_formation', fid=f.id) }}">
+                <div class="modal-body">
+                  <div class="form-group"><label>Titre</label>
+                    <input type="text" name="titre" class="form-control" value="{{ f.titre }}" required></div>
+                  <div class="form-group"><label>Description</label>
+                    <textarea name="description" class="form-control" rows="3">{{ f.description or '' }}</textarea></div>
+                  <div class="row">
+                    <div class="col-md-4"><div class="form-group"><label>Durée (heures)</label>
+                      <input type="number" name="duree_heures" class="form-control" value="{{ f.duree_heures }}" required></div></div>
+                    <div class="col-md-4"><div class="form-group"><label>Niveau</label>
+                      <select name="niveau" class="form-control">
+                        <option {% if f.niveau=='Débutant' %}selected{% endif %}>Débutant</option>
+                        <option {% if f.niveau=='Intermédiaire' %}selected{% endif %}>Intermédiaire</option>
+                        <option {% if f.niveau=='Avancé' %}selected{% endif %}>Avancé</option>
+                      </select></div></div>
+                    <div class="col-md-4"><div class="form-group"><label>Prix (MRU)</label>
+                      <input type="number" name="prix" class="form-control" value="{{ f.prix }}" step="0.01"></div></div>
+                  </div>
+                  <div class="form-group"><label>Catégorie</label>
+                    <input type="text" name="categorie" class="form-control" value="{{ f.categorie or '' }}"></div>
+                  <div class="form-check">
+                    <input type="checkbox" name="actif" class="form-check-input" id="fa{{ f.id }}" {% if f.actif %}checked{% endif %}>
+                    <label class="form-check-label" for="fa{{ f.id }}">Formation active</label>
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                  <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-5">Aucune formation</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" id="addModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-plus-circle mr-2"></i>Nouvelle formation</h5>
+        <button class="close" data-dismiss="modal"><span>&times;</span></button>
+      </div>
+      <form method="POST" action="{{ url_for('admin_ajouter_formation') }}">
+        <div class="modal-body">
+          <div class="form-group"><label>Titre *</label>
+            <input type="text" name="titre" class="form-control" required></div>
+          <div class="form-group"><label>Description</label>
+            <textarea name="description" class="form-control" rows="3"></textarea></div>
+          <div class="row">
+            <div class="col-md-4"><div class="form-group"><label>Durée (heures) *</label>
+              <input type="number" name="duree_heures" class="form-control" value="24" required></div></div>
+            <div class="col-md-4"><div class="form-group"><label>Niveau</label>
+              <select name="niveau" class="form-control">
+                <option>Débutant</option><option>Intermédiaire</option><option>Avancé</option>
+              </select></div></div>
+            <div class="col-md-4"><div class="form-group"><label>Prix (MRU)</label>
+              <input type="number" name="prix" class="form-control" value="0" step="0.01"></div></div>
+          </div>
+          <div class="form-group"><label>Catégorie</label>
+            <input type="text" name="categorie" class="form-control" placeholder="ex: Informatique, Management..."></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-success"><i class="fas fa-save mr-1"></i> Créer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

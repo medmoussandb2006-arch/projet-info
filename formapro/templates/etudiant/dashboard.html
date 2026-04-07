@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Mon Espace{% endblock %}
+{% block page_title %}<i class="fas fa-tachometer-alt mr-2" style="color:var(--fp-accent)"></i> Mon Tableau de bord{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Dashboard</li>{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+  <div class="col-md-3 mb-3">
+    <div class="card stat-card stat-bg-1">
+      <div class="stat-num">{{ sessions|length }}</div>
+      <div class="stat-label"><i class="fas fa-calendar-check mr-1"></i> Mes sessions</div>
+      <i class="fas fa-calendar stat-icon"></i>
+    </div>
+  </div>
+  <div class="col-md-3 mb-3">
+    <div class="card stat-card stat-bg-3">
+      <div class="stat-num">{{ certifications|length }}</div>
+      <div class="stat-label"><i class="fas fa-certificate mr-1"></i> Certificats</div>
+      <i class="fas fa-certificate stat-icon"></i>
+    </div>
+  </div>
+  <div class="col-md-3 mb-3">
+    <div class="card stat-card stat-bg-2">
+      <div class="stat-num">{{ sessions|selectattr('participation_statut','eq','present')|list|length }}</div>
+      <div class="stat-label"><i class="fas fa-check-circle mr-1"></i> Sessions validées</div>
+      <i class="fas fa-check stat-icon"></i>
+    </div>
+  </div>
+  <div class="col-md-3 mb-3">
+    <div class="card stat-card stat-bg-4">
+      <div class="stat-num">
+        {% set notes = sessions|selectattr('note')|map(attribute='note')|list %}
+        {% if notes %}{{ "%.1f"|format(notes|sum / notes|length) }}{% else %}—{% endif %}
+      </div>
+      <div class="stat-label"><i class="fas fa-star mr-1"></i> Moyenne générale</div>
+      <i class="fas fa-star stat-icon"></i>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-7 mb-4">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-calendar-alt mr-2" style="color:var(--fp-accent)"></i>Mes formations récentes</span>
+        <a href="{{ url_for('etudiant_sessions') }}" class="btn btn-sm btn-outline-primary">Voir tout</a>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>Formation</th><th>Dates</th><th>Statut</th><th>Note</th></tr></thead>
+          <tbody>
+            {% for s in sessions[:5] %}
+            <tr>
+              <td><strong>{{ s.formation_titre }}</strong><br><small class="text-muted">{{ s.formateur_nom }}</small></td>
+              <td style="font-size:.8rem">{{ s.date_debut }}<br>{{ s.date_fin }}</td>
+              <td><span class="badge badge-{{ s.participation_statut }}">{{ s.participation_statut.title() }}</span></td>
+              <td>{% if s.note %}<strong>{{ s.note }}/20</strong>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-4">
+              Aucune inscription — <a href="{{ url_for('etudiant_catalogue') }}">Parcourir le catalogue</a>
+            </td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5 mb-4">
+    <div class="card">
+      <div class="card-header"><i class="fas fa-certificate mr-2" style="color:var(--fp-accent)"></i>Mes certificats</div>
+      <div class="card-body">
+        {% for c in certifications[:4] %}
+        <div style="background:linear-gradient(135deg,#1a3a5c,#2a5298);border-radius:12px;padding:16px;margin-bottom:12px;color:#fff">
+          <div style="font-size:.7rem;opacity:.6;letter-spacing:1px;text-transform:uppercase">Certificat de réussite</div>
+          <div style="font-weight:700;font-size:1rem;margin:4px 0">{{ c.formation_titre }}</div>
+          <div style="font-size:.8rem;opacity:.8">{{ c.date_emission }} · Mention : {{ c.mention }}</div>
+          <div style="margin-top:8px">
+            <code style="background:rgba(255,255,255,0.15);padding:3px 8px;border-radius:4px;font-size:.75rem">{{ c.numero_certificat }}</code>
+            <a href="{{ url_for('imprimer_certificat', cid=c.id) }}" target="_blank" style="float:right;color:#f5c842;font-size:.82rem">
+              <i class="fas fa-print mr-1"></i>Imprimer
+            </a>
+          </div>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-4">
+          <i class="fas fa-certificate fa-3x mb-2 d-block" style="opacity:.2"></i>
+          Pas encore de certificat
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

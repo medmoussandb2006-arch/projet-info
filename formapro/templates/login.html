@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FormaPro — Connexion</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Space+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Sora', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      background: #0d1f35;
+    }
+
+    /* Left panel */
+    .left-panel {
+      flex: 1;
+      background: linear-gradient(160deg, #1a3a5c 0%, #0d1f35 60%, #0a1628 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px;
+      position: relative;
+      overflow: hidden;
+    }
+    .left-panel::before {
+      content: '';
+      position: absolute;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(232,160,32,0.12) 0%, transparent 70%);
+      top: -100px; left: -100px;
+      border-radius: 50%;
+    }
+    .left-panel::after {
+      content: '';
+      position: absolute;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(66,153,225,0.08) 0%, transparent 70%);
+      bottom: 50px; right: -50px;
+      border-radius: 50%;
+    }
+
+    .logo-area { position: relative; z-index: 1; margin-bottom: 48px; }
+    .logo-icon {
+      width: 64px; height: 64px;
+      background: linear-gradient(135deg, #e8a020, #f5c842);
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; color: #fff;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(232,160,32,0.3);
+    }
+    .logo-name { font-size: 2rem; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+    .logo-name span { color: #e8a020; }
+    .logo-tagline { font-size: 0.85rem; color: rgba(255,255,255,0.45); margin-top: 4px; letter-spacing: 1px; text-transform: uppercase; }
+
+    .left-content { position: relative; z-index: 1; }
+    .left-headline {
+      font-size: 2.4rem; font-weight: 700; color: #fff;
+      line-height: 1.2; margin-bottom: 16px;
+    }
+    .left-headline em { font-style: normal; color: #e8a020; }
+    .left-sub { font-size: 1rem; color: rgba(255,255,255,0.5); line-height: 1.7; max-width: 380px; }
+
+    .features { margin-top: 40px; display: flex; flex-direction: column; gap: 16px; }
+    .feature {
+      display: flex; align-items: center; gap: 14px;
+    }
+    .feature-icon {
+      width: 36px; height: 36px;
+      background: rgba(232,160,32,0.15);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: #e8a020; font-size: 0.9rem; flex-shrink: 0;
+    }
+    .feature-text { font-size: 0.85rem; color: rgba(255,255,255,0.6); }
+
+    .dots {
+      position: absolute; bottom: 40px; left: 60px;
+      display: flex; gap: 6px; z-index: 1;
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.2); }
+    .dot.active { background: #e8a020; width: 20px; border-radius: 3px; }
+
+    /* Right panel - login form */
+    .right-panel {
+      width: 480px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px 48px;
+    }
+
+    .form-header { margin-bottom: 36px; }
+    .form-header h2 { font-size: 1.75rem; font-weight: 700; color: #1a3a5c; margin-bottom: 6px; }
+    .form-header p { color: #718096; font-size: 0.9rem; }
+
+    .form-group { margin-bottom: 20px; }
+    .form-group label {
+      display: block; font-size: 0.82rem; font-weight: 600;
+      color: #4a5568; margin-bottom: 8px; letter-spacing: 0.3px;
+    }
+    .input-wrap { position: relative; }
+    .input-icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: #a0aec0; font-size: 0.9rem; pointer-events: none;
+    }
+    .form-control {
+      width: 100%;
+      padding: 12px 14px 12px 40px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      font-family: 'Sora', sans-serif;
+      font-size: 0.9rem;
+      color: #2d3748;
+      background: #f8fafc;
+      outline: none;
+      transition: all .2s ease;
+    }
+    .form-control:focus {
+      border-color: #1a3a5c;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(26,58,92,0.08);
+    }
+    .form-control::placeholder { color: #cbd5e0; }
+
+    .btn-login {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #1a3a5c, #2a5298);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Sora', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s ease;
+      margin-top: 8px;
+      letter-spacing: 0.3px;
+    }
+    .btn-login:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(26,58,92,0.3);
+    }
+    .btn-login:active { transform: translateY(0); }
+
+    .demo-accounts {
+      margin-top: 32px;
+      padding: 16px;
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+    .demo-accounts p { font-size: 0.75rem; font-weight: 600; color: #718096; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+    .demo-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid #e2e8f0;
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+    .demo-item:last-child { border-bottom: none; }
+    .demo-item:hover { opacity: 0.7; }
+    .demo-role { font-size: 0.8rem; font-weight: 600; color: #1a3a5c; }
+    .demo-creds { font-family: 'Space Mono', monospace; font-size: 0.72rem; color: #718096; }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .alert-danger { background: #fff5f5; color: #c53030; border: 1px solid #fed7d7; }
+    .alert-success { background: #f0fff4; color: #276749; border: 1px solid #c6f6d5; }
+    .alert-info { background: #ebf8ff; color: #2b6cb0; border: 1px solid #bee3f8; }
+
+    @media (max-width: 900px) {
+      .left-panel { display: none; }
+      .right-panel { width: 100%; padding: 40px 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="left-panel">
+    <div class="logo-area">
+      <div class="logo-icon"><i class="fas fa-graduation-cap"></i></div>
+      <div class="logo-name">Forma<span>Pro</span></div>
+      <div class="logo-tagline">Plateforme de formation professionnelle</div>
+  </div>
+
+    <div class="left-content">
+      <h2 class="left-headline">Gérez vos <em>formations</em><br>en toute simplicité</h2>
+      <p class="left-sub">Une plateforme complète pour les centres de formation en Mauritanie — étudiants, formateurs et administrateurs.</p>
+
+      <div class="features">
+        <div class="feature">
+          <div class="feature-icon"><i class="fas fa-users"></i></div>
+          <div class="feature-text">Gestion des étudiants et formateurs</div>
+        </div>
+        <div class="feature">
+          <div class="feature-icon"><i class="fas fa-calendar-alt"></i></div>
+          <div class="feature-text">Planification des sessions de formation</div>
+        </div>
+        <div class="feature">
+          <div class="feature-icon"><i class="fas fa-certificate"></i></div>
+          <div class="feature-text">Émission automatique de certificats</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dots">
+      <div class="dot active"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+  </div>
+
+  <!-- Right Panel -->
+  <div class="right-panel">
+    <div class="form-header">
+      <h2>Connexion</h2>
+      <p>Entrez vos identifiants pour accéder à votre espace</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }}">
+          <i class="fas fa-{% if cat == 'danger' %}exclamation-circle{% elif cat == 'success' %}check-circle{% else %}info-circle{% endif %}"></i>
+          {{ msg }}
+        </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="form-group">
+        <label>Adresse e-mail</label>
+        <div class="input-wrap">
+          <i class="fas fa-envelope input-icon"></i>
+          <input type="email" name="email" class="form-control" placeholder="votre@email.com" required autofocus>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Mot de passe</label>
+        <div class="input-wrap">
+          <i class="fas fa-lock input-icon"></i>
+          <input type="password" name="password" id="password" class="form-control" placeholder="••••••••" required>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-login">
+        <i class="fas fa-sign-in-alt mr-2"></i> Se connecter
+      </button>
+    </form>
+
+    <div class="demo-accounts">
+      <p>Comptes de démonstration</p>
+      <div class="demo-item" onclick="fillCreds('admin@formapro.mr','admin123')">
+        <span class="demo-role"><i class="fas fa-shield-alt mr-1" style="color:#e8a020"></i> Administrateur</span>
+        <span class="demo-creds">admin123</span>
+      </div>
+      <div class="demo-item" onclick="fillCreds('formateur@formapro.mr','form123')">
+        <span class="demo-role"><i class="fas fa-chalkboard-teacher mr-1" style="color:#38a169"></i> Formateur</span>
+        <span class="demo-creds">form123</span>
+      </div>
+      <div class="demo-item" onclick="fillCreds('etudiant@formapro.mr','etu123')">
+        <span class="demo-role"><i class="fas fa-user-graduate mr-1" style="color:#4299e1"></i> Étudiant</span>
+        <span class="demo-creds">etu123</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function fillCreds(email, pwd) {
+      document.querySelector('input[name="email"]').value = email;
+      document.querySelector('#password').value = pwd;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Espace Formateur{% endblock %}
+{% block page_title %}<i class="fas fa-chalkboard-teacher mr-2" style="color:var(--fp-accent)"></i> Mon Tableau de bord{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Dashboard</li>{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+  <div class="col-md-4 mb-3">
+    <div class="card stat-card stat-bg-1">
+      <div class="stat-num">{{ sessions|length }}</div>
+      <div class="stat-label"><i class="fas fa-calendar mr-1"></i> Mes sessions</div>
+      <i class="fas fa-calendar stat-icon"></i>
+    </div>
+  </div>
+  <div class="col-md-4 mb-3">
+    <div class="card stat-card stat-bg-3">
+      <div class="stat-num">{{ sessions|selectattr('statut','eq','en_cours')|list|length }}</div>
+      <div class="stat-label"><i class="fas fa-play-circle mr-1"></i> En cours</div>
+      <i class="fas fa-play stat-icon"></i>
+    </div>
+  </div>
+  <div class="col-md-4 mb-3">
+    <div class="card stat-card stat-bg-2">
+      <div class="stat-num">{{ sessions|map(attribute='nb_inscrits')|sum }}</div>
+      <div class="stat-label"><i class="fas fa-users mr-1"></i> Étudiants total</div>
+      <i class="fas fa-users stat-icon"></i>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><i class="fas fa-calendar-alt mr-2" style="color:var(--fp-accent)"></i>Mes sessions de formation</div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Formation</th><th>Dates</th><th>Lieu</th><th>Étudiants</th><th>Statut</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for s in sessions %}
+        <tr>
+          <td><strong>{{ s.formation_titre }}</strong></td>
+          <td style="font-size:.82rem">{{ s.date_debut }} → {{ s.date_fin }}</td>
+          <td>{{ s.lieu or '—' }}</td>
+          <td><span class="badge badge-planifiee">{{ s.nb_inscrits }}</span></td>
+          <td><span class="badge badge-{{ s.statut }}">{{ s.statut.replace('_',' ').title() }}</span></td>
+          <td>
+            <a href="{{ url_for('formateur_etudiants', sid=s.id) }}" class="btn btn-primary btn-sm">
+              <i class="fas fa-users mr-1"></i>Étudiants
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-5">Aucune session assignée</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

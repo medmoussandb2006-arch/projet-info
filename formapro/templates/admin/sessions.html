@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% block title %}Gestion des Sessions{% endblock %}
+{% block page_title %}<i class="fas fa-calendar-alt mr-2" style="color:var(--fp-accent)"></i> Sessions{% endblock %}
+{% block breadcrumb %}
+  <li class="breadcrumb-item"><a href="{{ url_for('admin_dashboard') }}">Admin</a></li>
+  <li class="breadcrumb-item active">Sessions</li>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="fas fa-calendar-alt mr-2"></i>Toutes les sessions ({{ sessions|length }})</span>
+    <button class="btn btn-info btn-sm" data-toggle="modal" data-target="#addModal">
+      <i class="fas fa-plus mr-1"></i> Planifier
+    </button>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr><th>Formation</th><th>Formateur</th><th>Dates</th><th>Lieu</th><th>Inscrits</th><th>Statut</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for s in sessions %}
+        <tr>
+          <td><strong>{{ s.formation_titre }}</strong><br><small class="text-muted">{{ s.duree_heures }}h</small></td>
+          <td>{{ s.formateur_nom }}</td>
+          <td style="font-size:.82rem">
+            <i class="fas fa-play text-success mr-1"></i>{{ s.date_debut }}<br>
+            <i class="fas fa-stop text-danger mr-1"></i>{{ s.date_fin }}
+          </td>
+          <td>{{ s.lieu or '—' }}</td>
+          <td>
+            <span class="badge badge-planifiee">{{ s.nb_inscrits }} / {{ s.capacite_max }}</span>
+          </td>
+          <td><span class="badge badge-{{ s.statut }}">{{ s.statut.replace('_',' ').title() }}</span></td>
+          <td>
+            <button class="btn btn-warning btn-sm" data-toggle="modal" data-target="#editS{{ s.id }}"><i class="fas fa-edit"></i></button>
+            <form method="POST" action="{{ url_for('admin_supprimer_session', sid=s.id) }}" style="display:inline" onsubmit="return confirm('Supprimer ?')">
+              <button class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+
+        <div class="modal fade" id="editS{{ s.id }}" tabindex="-1">
+          <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-edit mr-2"></i>Modifier la session</h5>
+                <button class="close" data-dismiss="modal"><span>&times;</span></button>
+              </div>
+              <form method="POST" action="{{ url_for('admin_modifier_session', sid=s.id) }}">
+                <div class="modal-body">
+                  <div class="row">
+                    <div class="col-md-6"><div class="form-group"><label>Formation</label>
+                      <select name="formation_id" class="form-control">
+                        {% for f in formations %}<option value="{{ f.id }}" {% if f.id == s.formation_id %}selected{% endif %}>{{ f.titre }}</option>{% endfor %}
+                      </select></div></div>
+                    <div class="col-md-6"><div class="form-group"><label>Formateur</label>
+                      <select name="formateur_id" class="form-control">
+                        {% for fm in formateurs %}<option value="{{ fm.id }}" {% if fm.id == s.formateur_id %}selected{% endif %}>{{ fm.prenom }} {{ fm.nom }}</option>{% endfor %}
+                      </select></div></div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-6"><div class="form-group"><label>Date début</label>
+                      <input type="date" name="date_debut" class="form-control" value="{{ s.date_debut }}" required></div></div>
+                    <div class="col-md-6"><div class="form-group"><label>Date fin</label>
+                      <input type="date" name="date_fin" class="form-control" value="{{ s.date_fin }}" required></div></div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-8"><div class="form-group"><label>Lieu</label>
+                      <input type="text" name="lieu" class="form-control" value="{{ s.lieu or '' }}"></div></div>
+                    <div class="col-md-4"><div class="form-group"><label>Capacité max</label>
+                      <input type="number" name="capacite_max" class="form-control" value="{{ s.capacite_max }}"></div></div>
+                  </div>
+                  <div class="form-group"><label>Statut</label>
+                    <select name="statut" class="form-control">
+                      <option value="planifiee" {% if s.statut=='planifiee' %}selected{% endif %}>Planifiée</option>
+                      <option value="en_cours" {% if s.statut=='en_cours' %}selected{% endif %}>En cours</option>
+                      <option value="terminee" {% if s.statut=='terminee' %}selected{% endif %}>Terminée</option>
+                      <option value="annulee" {% if s.statut=='annulee' %}selected{% endif %}>Annulée</option>
+                    </select></div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                  <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-5">Aucune session planifiée</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" id="addModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-calendar-plus mr-2"></i>Planifier une session</h5>
+        <button class="close" data-dismiss="modal"><span>&times;</span></button>
+      </div>
+      <form method="POST" action="{{ url_for('admin_ajouter_session') }}">
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-6"><div class="form-group"><label>Formation *</label>
+              <select name="formation_id" class="form-control" required>
+                <option value="">-- Choisir --</option>
+                {% for f in formations %}<option value="{{ f.id }}">{{ f.titre }}</option>{% endfor %}
+              </select></div></div>
+            <div class="col-md-6"><div class="form-group"><label>Formateur *</label>
+              <select name="formateur_id" class="form-control" required>
+                <option value="">-- Choisir --</option>
+                {% for fm in formateurs %}<option value="{{ fm.id }}">{{ fm.prenom }} {{ fm.nom }}</option>{% endfor %}
+              </select></div></div>
+          </div>
+          <div class="row">
+            <div class="col-md-6"><div class="form-group"><label>Date début *</label>
+              <input type="date" name="date_debut" class="form-control" required></div></div>
+            <div class="col-md-6"><div class="form-group"><label>Date fin *</label>
+              <input type="date" name="date_fin" class="form-control" required></div></div>
+          </div>
+          <div class="row">
+            <div class="col-md-8"><div class="form-group"><label>Lieu</label>
+              <input type="text" name="lieu" class="form-control" placeholder="ex: Salle A - Nouakchott"></div></div>
+            <div class="col-md-4"><div class="form-group"><label>Capacité max</label>
+              <input type="number" name="capacite_max" class="form-control" value="20"></div></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-info"><i class="fas fa-save mr-1"></i> Créer la session</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

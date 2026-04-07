@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}Participations{% endblock %}
+{% block page_title %}<i class="fas fa-users mr-2" style="color:var(--fp-accent)"></i> Participations{% endblock %}
+{% block breadcrumb %}
+  <li class="breadcrumb-item"><a href="{{ url_for('admin_dashboard') }}">Admin</a></li>
+  <li class="breadcrumb-item active">Participations</li>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="fas fa-users mr-2"></i>Inscriptions ({{ participations|length }})</span>
+    <button class="btn btn-primary btn-sm" data-toggle="modal" data-target="#addModal">
+      <i class="fas fa-plus mr-1"></i> Inscrire
+    </button>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr><th>Étudiant</th><th>Formation</th><th>Dates session</th><th>Inscription</th><th>Statut</th><th>Note</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for p in participations %}
+        <tr>
+          <td>
+            <div style="font-weight:600">{{ p.etudiant_nom }}</div>
+            <div style="font-size:.75rem;color:var(--fp-muted)">{{ p.etudiant_email }}</div>
+          </td>
+          <td>{{ p.formation_titre }}</td>
+          <td style="font-size:.8rem">{{ p.date_debut }} → {{ p.date_fin }}</td>
+          <td style="font-size:.8rem">{{ p.date_inscription[:10] }}</td>
+          <td><span class="badge badge-{{ p.statut }}">{{ p.statut.title() }}</span></td>
+          <td>{% if p.note %}<strong>{{ p.note }}/20</strong>{% else %}—{% endif %}</td>
+          <td>
+            <button class="btn btn-warning btn-sm" data-toggle="modal" data-target="#editP{{ p.id }}"><i class="fas fa-edit"></i></button>
+            <form method="POST" action="{{ url_for('admin_supprimer_participation', pid=p.id) }}" style="display:inline" onsubmit="return confirm('Supprimer ?')">
+              <button class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+
+        <div class="modal fade" id="editP{{ p.id }}" tabindex="-1">
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">Modifier la participation</h5>
+                <button class="close" data-dismiss="modal"><span>&times;</span></button>
+              </div>
+              <form method="POST" action="{{ url_for('admin_modifier_participation', pid=p.id) }}">
+                <div class="modal-body">
+                  <p class="text-muted mb-3">Étudiant : <strong>{{ p.etudiant_nom }}</strong></p>
+                  <div class="form-group"><label>Statut</label>
+                    <select name="statut" class="form-control">
+                      <option value="inscrit" {% if p.statut=='inscrit' %}selected{% endif %}>Inscrit</option>
+                      <option value="present" {% if p.statut=='present' %}selected{% endif %}>Présent</option>
+                      <option value="absent" {% if p.statut=='absent' %}selected{% endif %}>Absent</option>
+                      <option value="abandonne" {% if p.statut=='abandonne' %}selected{% endif %}>Abandonné</option>
+                    </select></div>
+                  <div class="form-group"><label>Note (/20)</label>
+                    <input type="number" name="note" class="form-control" value="{{ p.note or '' }}" min="0" max="20" step="0.5"></div>
+                  <div class="form-group"><label>Commentaire</label>
+                    <textarea name="commentaire" class="form-control" rows="2">{{ p.commentaire or '' }}</textarea></div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                  <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-5">Aucune participation</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" id="addModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-user-plus mr-2"></i>Inscrire un étudiant</h5>
+        <button class="close" data-dismiss="modal"><span>&times;</span></button>
+      </div>
+      <form method="POST" action="{{ url_for('admin_ajouter_participation') }}">
+        <div class="modal-body">
+          <div class="form-group"><label>Étudiant *</label>
+            <select name="etudiant_id" class="form-control" required>
+              <option value="">-- Choisir un étudiant --</option>
+              {% for e in etudiants %}<option value="{{ e.id }}">{{ e.prenom }} {{ e.nom }} ({{ e.email }})</option>{% endfor %}
+            </select></div>
+          <div class="form-group"><label>Session *</label>
+            <select name="session_id" class="form-control" required>
+              <option value="">-- Choisir une session --</option>
+              {% for s in sessions %}<option value="{{ s.id }}">{{ s.formation_titre }} — {{ s.date_debut }}</option>{% endfor %}
+            </select></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-primary">Inscrire</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

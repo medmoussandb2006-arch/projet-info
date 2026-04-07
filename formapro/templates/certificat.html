@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certificat {{ certif.numero_certificat }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Sora:wght@300;400;500;600&family=Space+Mono&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #f0ebe3;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      font-family: 'Sora', sans-serif;
+    }
+
+    .actions {
+      margin-bottom: 24px;
+      display: flex;
+      gap: 12px;
+    }
+    .btn {
+      padding: 10px 24px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-family: 'Sora', sans-serif;
+      font-size: .85rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all .2s;
+    }
+    .btn-print { background: #1a3a5c; color: #fff; }
+    .btn-print:hover { background: #0f2840; transform: translateY(-1px); }
+    .btn-back { background: #fff; color: #4a5568; border: 1.5px solid #e2e8f0; }
+    .btn-back:hover { background: #f8fafc; }
+
+    /* Certificate */
+    .certificate {
+      width: 900px;
+      max-width: 100%;
+      background: #fff;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    }
+
+    /* Outer border */
+    .cert-outer {
+      position: absolute;
+      inset: 12px;
+      border: 2px solid #1a3a5c;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .cert-inner {
+      position: absolute;
+      inset: 18px;
+      border: 1px solid rgba(26,58,92,0.3);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Corner ornaments */
+    .corner {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      z-index: 3;
+    }
+    .corner svg { width: 100%; height: 100%; }
+    .corner-tl { top: 8px; left: 8px; }
+    .corner-tr { top: 8px; right: 8px; transform: scaleX(-1); }
+    .corner-bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
+    .corner-br { bottom: 8px; right: 8px; transform: scale(-1); }
+
+    /* Background pattern */
+    .bg-pattern {
+      position: absolute;
+      inset: 0;
+      opacity: 0.025;
+      background-image: repeating-linear-gradient(
+        45deg,
+        #1a3a5c 0px, #1a3a5c 1px,
+        transparent 1px, transparent 20px
+      );
+    }
+
+    /* Gold ribbon top */
+    .ribbon-top {
+      height: 8px;
+      background: linear-gradient(90deg, #1a3a5c, #e8a020, #f5c842, #e8a020, #1a3a5c);
+    }
+
+    .cert-body {
+      padding: 50px 70px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    .cert-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .org-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .logo-mark {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, #1a3a5c, #2a5298);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+    }
+    .org-name {
+      font-family: 'Sora', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #1a3a5c;
+      letter-spacing: -0.5px;
+    }
+    .org-name span { color: #e8a020; }
+    .org-sub {
+      font-size: .72rem;
+      color: #718096;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-top: -2px;
+    }
+
+    .divider-ornament {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 16px auto;
+      width: 300px;
+    }
+    .div-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, #e8a020, transparent); }
+    .div-diamond { width: 6px; height: 6px; background: #e8a020; transform: rotate(45deg); }
+
+    /* Title */
+    .cert-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: #1a3a5c;
+      text-align: center;
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+    }
+    .cert-subtitle {
+      text-align: center;
+      font-size: .8rem;
+      color: #718096;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      margin-bottom: 30px;
+    }
+
+    /* Body content */
+    .cert-text {
+      text-align: center;
+      font-size: .95rem;
+      color: #4a5568;
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+    .cert-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.4rem;
+      font-weight: 700;
+      font-style: italic;
+      color: #1a3a5c;
+      text-align: center;
+      margin: 8px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e8a020;
+      display: inline-block;
+    }
+    .name-wrap { text-align: center; margin-bottom: 20px; }
+
+    .cert-formation {
+      text-align: center;
+      margin: 20px 0;
+      padding: 18px 40px;
+      background: linear-gradient(135deg, rgba(26,58,92,0.04), rgba(232,160,32,0.05));
+      border-left: 4px solid #e8a020;
+      border-right: 4px solid #e8a020;
+    }
+    .cert-formation-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #1a3a5c;
+    }
+    .cert-formation-details {
+      font-size: .82rem;
+      color: #718096;
+      margin-top: 6px;
+    }
+
+    /* Mention badge */
+    .mention-badge {
+      display: inline-block;
+      padding: 6px 20px;
+      background: linear-gradient(135deg, #e8a020, #f5c842);
+      color: #fff;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: .85rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      box-shadow: 0 4px 12px rgba(232,160,32,0.3);
+      margin: 8px 0;
+    }
+
+    /* Footer */
+    .cert-footer {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 20px;
+      align-items: end;
+      margin-top: 36px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(26,58,92,0.1);
+    }
+    .sig-block { text-align: center; }
+    .sig-line {
+      width: 160px; height: 1px;
+      background: #2d3748;
+      margin: 0 auto 6px;
+    }
+    .sig-name { font-weight: 700; font-size: .85rem; color: #1a3a5c; }
+    .sig-role { font-size: .72rem; color: #718096; text-transform: uppercase; letter-spacing: 1px; }
+
+    .cert-seal {
+      width: 90px; height: 90px;
+      border: 3px solid #e8a020;
+      border-radius: 50%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: rgba(232,160,32,0.05);
+      margin: 0 auto;
+    }
+    .seal-icon { font-size: 1.8rem; margin-bottom: 2px; }
+    .seal-text { font-size: .55rem; text-transform: uppercase; letter-spacing: 1px; color: #e8a020; font-weight: 700; }
+
+    /* Bottom info bar */
+    .cert-info-bar {
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      padding: 12px 70px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .info-item { font-size: .72rem; color: #718096; }
+    .info-item strong { color: #2d3748; font-family: 'Space Mono', monospace; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .actions { display: none; }
+      .certificate { box-shadow: none; width: 100%; }
+      .cert-info-bar { background: #f8fafc; }
+    }
+  </style>
+</head>
+<body>
+
+{% if not print_mode %}
+<div class="actions">
+  <a href="javascript:history.back()" class="btn btn-back">
+    ← Retour
+  </a>
+  <button onclick="window.print()" class="btn btn-print">
+    🖨️ Imprimer / PDF
+  </button>
+</div>
+{% endif %}
+
+<div class="certificate">
+  <!-- Decorative elements -->
+  <div class="bg-pattern"></div>
+  <div class="ribbon-top"></div>
+  <div class="cert-outer"></div>
+  <div class="cert-inner"></div>
+
+  <!-- Corner ornaments -->
+  {% for cls in ['corner-tl', 'corner-tr', 'corner-bl', 'corner-br'] %}
+  <div class="corner {{ cls }}">
+    <svg viewBox="0 0 60 60" fill="none">
+      <path d="M5 5 L5 30 Q5 5 30 5 Z" fill="#1a3a5c" opacity=".6"/>
+      <path d="M5 5 L30 5 L5 30" stroke="#e8a020" stroke-width="1.5" fill="none"/>
+      <circle cx="5" cy="5" r="3" fill="#e8a020"/>
+    </svg>
+  </div>
+  {% endfor %}
+
+  <!-- Body -->
+  <div class="cert-body">
+
+    <!-- Header -->
+    <div class="cert-header">
+      <div class="org-logo">
+        <div class="logo-mark">🎓</div>
+        <div>
+          <div class="org-name">Forma<span>Pro</span></div>
+          <div class="org-sub">Centre de Formation Professionnelle</div>
+        </div>
+      </div>
+      <div class="divider-ornament">
+        <div class="div-line"></div>
+        <div class="div-diamond"></div>
+        <div class="div-line"></div>
+      </div>
+    </div>
+
+    <!-- Title -->
+    <div class="cert-title">CERTIFICAT</div>
+    <div class="cert-subtitle">de réussite</div>
+
+    <!-- Content -->
+    <div class="cert-text">Le présent certificat est décerné à</div>
+    <div class="name-wrap">
+      <span class="cert-name">{{ certif.etudiant_nom }}</span>
+    </div>
+    <div class="cert-text">pour avoir suivi avec succès la formation</div>
+
+    <div class="cert-formation">
+      <div class="cert-formation-name">{{ certif.formation_titre }}</div>
+      <div class="cert-formation-details">
+        Durée : {{ certif.duree_heures }}h &nbsp;|&nbsp;
+        Période : {{ certif.date_debut }} au {{ certif.date_fin }}
+        {% if certif.lieu %} &nbsp;|&nbsp; {{ certif.lieu }}{% endif %}
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:16px">
+      {% if certif.note_finale %}
+      <div style="font-size:.9rem;color:#4a5568;margin-bottom:8px">
+        Note obtenue : <strong style="color:#1a3a5c;font-size:1.1rem">{{ certif.note_finale }}/20</strong>
+      </div>
+      {% endif %}
+      <div><span class="mention-badge">{{ certif.mention }}</span></div>
+    </div>
+
+    <!-- Footer signatures -->
+    <div class="cert-footer">
+      <div class="sig-block">
+        <div class="sig-line"></div>
+        <div class="sig-name">{{ certif.formateur_nom }}</div>
+        <div class="sig-role">Formateur</div>
+      </div>
+
+      <div class="cert-seal">
+        <div class="seal-icon">🏆</div>
+        <div class="seal-text">Certifié</div>
+        <div class="seal-text">FormaPro</div>
+      </div>
+
+      <div class="sig-block">
+        <div class="sig-line"></div>
+        <div class="sig-name">Directeur FormaPro</div>
+        <div class="sig-role">Direction générale</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Info bar -->
+  <div class="cert-info-bar">
+    <div class="info-item">Date d'émission : <strong>{{ certif.date_emission }}</strong></div>
+    <div class="info-item">N° : <strong>{{ certif.numero_certificat }}</strong></div>
+    <div class="info-item">Vérification : <strong>formapro.mr/certificat/{{ certif.numero_certificat }}</strong></div>
+  </div>
+
+</div>
+
+{% if print_mode %}
+<script>window.onload = () => window.print();</script>
+{% endif %}
+
+</body>
+</html>

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Catalogue des formations{% endblock %}
+{% block page_title %}<i class="fas fa-search mr-2" style="color:var(--fp-accent)"></i> Catalogue{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Catalogue</li>{% endblock %}
+
+{% block content %}
+<div class="row">
+  {% for s in sessions %}
+  <div class="col-lg-4 col-md-6 mb-4">
+    <div class="card h-100" style="transition:transform .2s;border-radius:14px!important">
+      <div style="background:linear-gradient(135deg,#1a3a5c,#2a5298);height:6px;border-radius:14px 14px 0 0"></div>
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="badge badge-inscrit">{{ s.formation_titre.split()[0] if s.formation_titre else '' }}</span>
+          <span class="badge badge-{{ s.statut }}">{{ s.statut.replace('_',' ').title() }}</span>
+        </div>
+        <h6 style="font-weight:700;color:var(--fp-primary);font-size:.95rem">{{ s.formation_titre }}</h6>
+        <p style="font-size:.82rem;color:var(--fp-muted);line-height:1.5">{{ s.formation_desc[:100] ~ '...' if s.formation_desc and s.formation_desc|length > 100 else s.formation_desc or '' }}</p>
+        <hr style="border-color:var(--fp-border)">
+        <div style="font-size:.8rem;color:var(--fp-muted)">
+          <div class="mb-1"><i class="fas fa-chalkboard-teacher mr-2" style="color:var(--fp-accent)"></i>{{ s.formateur_nom }}</div>
+          <div class="mb-1"><i class="fas fa-calendar mr-2" style="color:var(--fp-accent)"></i>{{ s.date_debut }} → {{ s.date_fin }}</div>
+          <div><i class="fas fa-users mr-2" style="color:var(--fp-accent)"></i>{{ s.nb_inscrits }} / {{ s.capacite_max }} inscrits</div>
+        </div>
+      </div>
+      <div class="card-footer bg-white" style="border-top:1px solid var(--fp-border)">
+        {% if s.deja_inscrit %}
+        <span class="btn btn-success btn-block btn-sm disabled"><i class="fas fa-check mr-1"></i>Déjà inscrit</span>
+        {% elif s.nb_inscrits >= s.capacite_max %}
+        <span class="btn btn-secondary btn-block btn-sm disabled"><i class="fas fa-ban mr-1"></i>Complet</span>
+        {% else %}
+        <form method="POST" action="{{ url_for('etudiant_inscrire', session_id=s.id) }}">
+          <button class="btn btn-primary btn-block btn-sm"><i class="fas fa-plus-circle mr-1"></i>S'inscrire</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12">
+    <div class="card text-center py-5">
+      <div class="card-body text-muted">
+        <i class="fas fa-search fa-3x mb-3 d-block" style="opacity:.2"></i>
+        Aucune session disponible pour le moment
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

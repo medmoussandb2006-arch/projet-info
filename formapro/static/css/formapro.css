@@ -1,0 +1,21 @@
+/* FormaPro — Custom overrides */
+:root {
+  --fp-primary: #1a3a5c;
+  --fp-accent:  #e8a020;
+}
+
+/* Gap utility */
+.gap-2 { gap: .5rem; }
+
+/* Smooth transitions */
+.card { transition: box-shadow .2s ease; }
+.card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.08) !important; }
+
+/* Form focus ring */
+.form-control:focus { outline: none; }
+
+/* Table row animation */
+.table tbody tr { transition: background .15s ease; }
+
+/* Badge pill style */
+.badge { display: inline-flex; align-items: center; gap: 4px; }

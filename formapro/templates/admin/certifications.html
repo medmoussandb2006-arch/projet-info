@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Certifications{% endblock %}
+{% block page_title %}<i class="fas fa-certificate mr-2" style="color:var(--fp-accent)"></i> Certifications{% endblock %}
+{% block breadcrumb %}
+  <li class="breadcrumb-item"><a href="{{ url_for('admin_dashboard') }}">Admin</a></li>
+  <li class="breadcrumb-item active">Certifications</li>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="fas fa-award mr-2"></i>Certificats émis ({{ certifications|length }})</span>
+    <button class="btn btn-primary btn-sm" data-toggle="modal" data-target="#addModal">
+      <i class="fas fa-plus mr-1"></i> Émettre un certificat
+    </button>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr><th>N° Certificat</th><th>Étudiant</th><th>Formation</th><th>Date</th><th>Mention</th><th>Note</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for c in certifications %}
+        <tr>
+          <td><code class="badge-numero" style="background:#f0f4f8;padding:4px 8px;border-radius:6px;color:var(--fp-primary);font-weight:600">{{ c.numero_certificat }}</code></td>
+          <td>
+            <div style="font-weight:600">{{ c.etudiant_nom }}</div>
+            <div style="font-size:.75rem;color:var(--fp-muted)">{{ c.etudiant_email }}</div>
+          </td>
+          <td>{{ c.formation_titre }}</td>
+          <td>{{ c.date_emission }}</td>
+          <td>
+            {% if c.mention == 'Très bien' %}<span class="badge badge-en_cours">{{ c.mention }}</span>
+            {% elif c.mention == 'Bien' %}<span class="badge badge-planifiee">{{ c.mention }}</span>
+            {% else %}<span class="badge badge-inscrit">{{ c.mention }}</span>{% endif %}
+          </td>
+          <td>{% if c.note_finale %}<strong>{{ c.note_finale }}/20</strong>{% else %}—{% endif %}</td>
+          <td>
+            <a href="{{ url_for('imprimer_certificat', cid=c.id) }}" class="btn btn-success btn-sm" target="_blank" title="Voir/Imprimer">
+              <i class="fas fa-print"></i>
+            </a>
+            <form method="POST" action="{{ url_for('admin_supprimer_certification', cid=c.id) }}" style="display:inline" onsubmit="return confirm('Supprimer ce certificat ?')">
+              <button class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-5">
+          <i class="fas fa-certificate fa-2x mb-2 d-block"></i>Aucun certificat émis
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" id="addModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-award mr-2"></i>Émettre un certificat</h5>
+        <button class="close" data-dismiss="modal"><span>&times;</span></button>
+      </div>
+      <form method="POST" action="{{ url_for('admin_ajouter_certification') }}">
+        <div class="modal-body">
+          <div class="form-group"><label>Étudiant *</label>
+            <select name="etudiant_id" class="form-control" required>
+              <option value="">-- Sélectionner --</option>
+              {% for e in etudiants %}<option value="{{ e.id }}">{{ e.prenom }} {{ e.nom }}</option>{% endfor %}
+            </select></div>
+          <div class="form-group"><label>Formation *</label>
+            <select name="formation_id" class="form-control" required>
+              <option value="">-- Sélectionner --</option>
+              {% for f in formations %}<option value="{{ f.id }}">{{ f.titre }}</option>{% endfor %}
+            </select></div>
+          <div class="form-group"><label>Session *</label>
+            <select name="session_id" class="form-control" required>
+              <option value="">-- Sélectionner --</option>
+              {% for s in sessions %}<option value="{{ s.id }}">{{ s.formation_titre }} — {{ s.date_debut }}</option>{% endfor %}
+            </select></div>
+          <div class="row">
+            <div class="col-md-6"><div class="form-group"><label>Mention</label>
+              <select name="mention" class="form-control">
+                <option>Satisfaisant</option><option>Bien</option><option>Très bien</option><option>Excellent</option>
+              </select></div></div>
+            <div class="col-md-6"><div class="form-group"><label>Note finale (/20)</label>
+              <input type="number" name="note_finale" class="form-control" min="0" max="20" step="0.5"></div></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-award mr-1"></i> Émettre</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
